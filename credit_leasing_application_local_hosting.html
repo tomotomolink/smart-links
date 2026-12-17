@@ -1,0 +1,2551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credit Leasing Application Portal — Local Edition (Thailand)</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & RESET (Zero External CSS Dependencies for Offline/Local Use)
+       ========================================================================= */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --navy-950: #020617;
+      --navy-900: #0f172a;
+      --navy-800: #1e293b;
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-light: #e2e8f0;
+      --border-input: #cbd5e1;
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-500: #10b981;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+      --amber-700: #b45309;
+      --amber-100: #fef3c7;
+      --red-600: #dc2626;
+      --red-100: #fee2e2;
+      --blue-700: #1d4ed8;
+      --blue-50: #eff6ff;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 14px 32px rgba(2, 6, 23, 0.18);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Sarabun", "Noto Sans Thai", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================================
+       HEADER & TOP BAR
+       ========================================================================= */
+    .app-header {
+      background: var(--navy-900);
+      color: #ffffff;
+      border-bottom: 1px solid var(--navy-800);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background: var(--emerald-600);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .status-badge.submitted {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       BUTTONS
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+      min-height: 38px;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost-dark {
+      background: var(--navy-800);
+      color: #34d399;
+      border-color: #334155;
+    }
+
+    .btn-ghost-dark:hover:not(:disabled) {
+      background: #273549;
+    }
+
+    .btn-secondary-dark {
+      background: transparent;
+      color: #e2e8f0;
+      border-color: #475569;
+    }
+
+    .btn-secondary-dark:hover:not(:disabled) {
+      background: var(--navy-800);
+    }
+
+    .btn-emerald {
+      background: var(--emerald-600);
+      color: #ffffff;
+    }
+
+    .btn-emerald:hover:not(:disabled) {
+      background: var(--emerald-700);
+    }
+
+    .btn-navy {
+      background: var(--navy-900);
+      color: #ffffff;
+    }
+
+    .btn-navy:hover:not(:disabled) {
+      background: var(--navy-800);
+    }
+
+    .btn-outline {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-color: var(--border-input);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      min-height: 32px;
+    }
+
+    /* =========================================================================
+       LAYOUT CONTAINER & STEPPER
+       ========================================================================= */
+    .main-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    .stepper-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 10px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+
+    .stepper-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .stepper-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .stepper-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .step-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .step-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .step-btn.active {
+      background: var(--navy-900);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: #e2e8f0;
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-btn.active .step-num {
+      background: var(--emerald-500);
+      color: #ffffff;
+    }
+
+    .step-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .step-btn.active .step-meta {
+      color: #cbd5e1;
+    }
+
+    .step-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-btn.active .step-label {
+      color: #ffffff;
+    }
+
+    /* =========================================================================
+       PANELS, CARDS & GRIDS
+       ========================================================================= */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      animation: fadeSlideIn 0.2s ease-out;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-header {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .panel-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .panel-body {
+      padding: 24px;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: var(--text-secondary);
+    }
+
+    .tag-pill.valid {
+      background: var(--emerald-100);
+      color: var(--emerald-700);
+    }
+
+    .tag-pill.warn {
+      background: var(--amber-100);
+      color: var(--amber-700);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (min-width: 768px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .calc-split {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      .calc-split {
+        grid-template-columns: 7fr 5fr;
+      }
+    }
+
+    .field-group {
+      margin-bottom: 18px;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .field-label-row label.field-label {
+      margin-bottom: 0;
+    }
+
+    .req {
+      color: var(--red-600);
+    }
+
+    .input-control,
+    .select-control,
+    .textarea-control {
+      width: 100%;
+      border: 1px solid var(--border-input);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text-main);
+      background: var(--bg-surface);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-control:focus,
+    .select-control:focus,
+    .textarea-control:focus {
+      outline: none;
+      border-color: var(--emerald-600);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+    }
+
+    .input-prefix-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .input-with-prefix {
+      padding-left: 28px;
+    }
+
+    .field-hint {
+      margin: 4px 0 0;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .section-divider {
+      border: 0;
+      border-top: 1px solid var(--border-light);
+      margin: 24px 0;
+    }
+
+    /* =========================================================================
+       SLIDER & OPTION BUTTONS
+       ========================================================================= */
+    input[type="range"].range-slider {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--emerald-600);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+
+    .range-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .option-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .option-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .choice-card {
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      background: var(--bg-surface);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .choice-card:hover {
+      border-color: #94a3b8;
+    }
+
+    .choice-card.selected {
+      border-color: var(--emerald-600);
+      background: var(--emerald-50);
+    }
+
+    .choice-card-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      margin: 0;
+    }
+
+    .choice-card.selected .choice-card-title {
+      color: var(--emerald-700);
+    }
+
+    .choice-card-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin: 2px 0 0;
+    }
+
+    .choice-card.selected .choice-card-sub {
+      color: var(--emerald-600);
+    }
+
+    .term-btn {
+      padding: 10px 6px;
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .term-btn.selected {
+      border-color: var(--emerald-600);
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+    }
+
+    /* =========================================================================
+       LIVE SUMMARY BOX & SAMPLE SCENARIO TABLE
+       ========================================================================= */
+    .summary-box {
+      background: var(--navy-900);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    @media (min-width: 1024px) {
+      .summary-sticky {
+        position: sticky;
+        top: 84px;
+      }
+    }
+
+    .summary-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .summary-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #34d399;
+    }
+
+    .summary-ltv-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--navy-800);
+      color: #e2e8f0;
+      border: 1px solid #334155;
+    }
+
+    .summary-hero-label {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin: 0;
+    }
+
+    .summary-hero-amount {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #34d399;
+      margin: 4px 0;
+      letter-spacing: -0.02em;
+    }
+
+    .summary-hero-sub {
+      font-size: 0.76rem;
+      color: #94a3b8;
+      margin: 0 0 16px;
+    }
+
+    .summary-rows {
+      border-top: 1px solid var(--navy-800);
+      border-bottom: 1px solid var(--navy-800);
+      padding: 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .summary-row span:first-child {
+      color: #cbd5e1;
+    }
+
+    .summary-row span:last-child {
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .summary-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 16px;
+    }
+
+    .summary-total-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .summary-total-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .summary-disclaimer {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      margin: 12px 0 0;
+      line-height: 1.45;
+    }
+
+    .scenarios-box {
+      margin-top: 24px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .scenarios-title {
+      margin: 0 0 4px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .scenarios-sub {
+      margin: 0 0 12px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.scenario-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      background: var(--bg-surface);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .scenario-table th,
+    .scenario-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-light);
+      white-space: nowrap;
+    }
+
+    .scenario-table th {
+      background: #e2e8f0;
+      color: var(--navy-900);
+      font-weight: 700;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .scenario-table td.num,
+    .scenario-table th.num {
+      text-align: right;
+    }
+
+    /* =========================================================================
+       STEP 3: SIGNERS, CONSENT & SIGNATURE PAD
+       ========================================================================= */
+    .signer-card {
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .signer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .signer-title {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .checkbox-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .consent-box {
+      border: 1px solid var(--border-input);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .consent-bar {
+      background: #e2e8f0;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .consent-scroll {
+      max-height: 150px;
+      overflow-y: auto;
+      padding: 14px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+    }
+
+    .consent-scroll p {
+      margin: 0 0 8px;
+    }
+
+    .consent-scroll p:last-child {
+      margin-bottom: 0;
+    }
+
+    .consent-confirm {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--emerald-50);
+      border: 1px solid #a7f3d0;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--navy-900);
+      cursor: pointer;
+      margin-bottom: 18px;
+    }
+
+    .sig-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .sig-frame {
+      border: 2px dashed var(--border-input);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      padding: 4px;
+    }
+
+    #signaturePad {
+      display: block;
+      width: 100%;
+      height: 165px;
+      background: var(--bg-surface);
+      border-radius: var(--radius-sm);
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* =========================================================================
+       STEP 4: DOCUMENT UPLOAD CARDS
+       ========================================================================= */
+    .upload-card {
+      border: 2px dashed var(--border-input);
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .upload-card.uploaded {
+      border-color: var(--emerald-500);
+      background: var(--emerald-50);
+    }
+
+    .upload-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .upload-title {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .upload-sub {
+      margin: 3px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .req-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--red-100);
+      color: var(--red-600);
+      white-space: nowrap;
+    }
+
+    .req-badge.opt {
+      background: #e2e8f0;
+      color: var(--text-secondary);
+    }
+
+    .upload-action {
+      margin-top: 14px;
+    }
+
+    .upload-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-input);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .upload-trigger:hover {
+      background: #f1f5f9;
+    }
+
+    .file-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid #a7f3d0;
+      font-size: 0.8rem;
+    }
+
+    .file-chip-name {
+      font-weight: 600;
+      color: var(--navy-900);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .file-preview-box {
+      margin-top: 10px;
+      padding: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+    }
+
+    .file-preview-img {
+      max-height: 110px;
+      max-width: 100%;
+      border-radius: 6px;
+      display: block;
+    }
+
+    .pdpa-banner {
+      margin-top: 20px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--blue-50);
+      border: 1px solid #bfdbfe;
+      font-size: 0.8rem;
+      color: var(--blue-700);
+    }
+
+    /* =========================================================================
+       FOOTER NAVIGATION & MODAL / TOAST
+       ========================================================================= */
+    .wizard-footer {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .footer-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      background: var(--navy-900);
+      color: #ffffff;
+      border: 1px solid #334155;
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      max-width: 360px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-xl);
+      max-width: 580px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-top {
+      background: var(--emerald-600);
+      color: #ffffff;
+      padding: 22px 24px;
+    }
+
+    .modal-top h3 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .modal-top p {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: #d1fae5;
+    }
+
+    .modal-body {
+      padding: 22px 24px;
+    }
+
+    .ref-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .summary-list-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 0.85rem;
+    }
+
+    .summary-list-item span:first-child {
+      color: var(--text-secondary);
+    }
+
+    .summary-list-item span:last-child {
+      font-weight: 700;
+      color: var(--navy-900);
+      text-align: right;
+    }
+
+    pre.json-dump {
+      margin: 14px 0 0;
+      padding: 12px;
+      background: var(--navy-950);
+      color: #a7f3d0;
+      border-radius: var(--radius-sm);
+      font-size: 0.74rem;
+      max-height: 180px;
+      overflow: auto;
+    }
+
+    .modal-actions {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Top Application Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- Inline SVG Building Icon -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+            <path d="M9 22v-4h6v4"></path>
+            <path d="M8 6h.01"></path>
+            <path d="M16 6h.01"></path>
+            <path d="M12 6h.01"></path>
+            <path d="M12 10h.01"></path>
+            <path d="M12 14h.01"></path>
+            <path d="M16 10h.01"></path>
+            <path d="M16 14h.01"></path>
+            <path d="M8 10h.01"></path>
+            <path d="M8 14h.01"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">Credit Leasing Application Portal</h1>
+            <span id="statusBadge" class="status-badge">
+              <span class="status-dot"></span>
+              <span id="statusText">Draft (Local)</span>
+            </span>
+          </div>
+          <p class="brand-subtitle">Marketing Representative Workflow &bull; Thai Juristic Person &bull; Local Hosting Ready</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="loadSampleBtn" type="button" class="btn btn-ghost-dark btn-sm">Load Sample Data</button>
+        <button id="saveDraftBtn" type="button" class="btn btn-secondary-dark btn-sm">Save Draft</button>
+        <button id="resetAllBtn" type="button" class="btn btn-secondary-dark btn-sm">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-container">
+
+    <!-- 4-Step Workflow Wizard Navigation -->
+    <nav class="stepper-card" aria-label="4-Step Credit Leasing Workflow">
+      <div class="stepper-grid">
+        <button type="button" class="step-btn active" data-step="1">
+          <span class="step-num">1</span>
+          <span>
+            <span class="step-meta">Step 1</span>
+            <span class="step-label">Company &amp; Credit Estimator</span>
+          </span>
+        </button>
+        <button type="button" class="step-btn" data-step="2">
+          <span class="step-num">2</span>
+          <span>
+            <span class="step-meta">Step 2</span>
+            <span class="step-label">Leasing &amp; Marketing Details</span>
+          </span>
+        </button>
+        <button type="button" class="step-btn" data-step="3">
+          <span class="step-num">3</span>
+          <span>
+            <span class="step-meta">Step 3</span>
+            <span class="step-label">NCB Application &amp; Consent</span>
+          </span>
+        </button>
+        <button type="button" class="step-btn" data-step="4">
+          <span class="step-num">4</span>
+          <span>
+            <span class="step-meta">Step 4</span>
+            <span class="step-label">Document Upload Checklist</span>
+          </span>
+        </button>
+      </div>
+    </nav>
+
+    <form id="leasingForm" novalidate>
+
+      <!-- =====================================================================
+           STEP 1: COMPANY PROFILE & CREDIT FACILITY ESTIMATOR
+           ===================================================================== -->
+      <section id="step-1" class="step-panel panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">1. Company Profile &amp; Credit Facility Estimator</h2>
+            <p class="panel-subtitle">Enter juristic person details (matching DBD Affidavit) and estimate credit facility based on asset value.</p>
+          </div>
+          <span class="tag-pill">KYB &amp; Facility Sizing</span>
+        </div>
+
+        <div class="panel-body">
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="companyNameTH" class="field-label">Juristic Company Name (Thai) <span class="req">*</span></label>
+              <input id="companyNameTH" type="text" class="input-control" placeholder="เช่น บริษัท สยาม โลจิสติกส์ แอนด์ ซัพพลาย จำกัด" />
+            </div>
+            <div class="field-group">
+              <label for="companyNameEN" class="field-label">Juristic Company Name (English) <span class="req">*</span></label>
+              <input id="companyNameEN" type="text" class="input-control" placeholder="e.g., Siam Logistics & Supply Co., Ltd." />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="dbdId" class="field-label">13-Digit Company DBD ID <span class="req">*</span></label>
+                <span id="dbdBadge" class="tag-pill">0 / 13 digits</span>
+              </div>
+              <input id="dbdId" type="text" inputmode="numeric" maxlength="13" class="input-control font-mono" placeholder="01055XXXXXXXX" />
+              <p id="dbdFeedback" class="field-hint">Enter 13 digits (Thai Juristic Tax / DBD ID checksum validated).</p>
+            </div>
+
+            <div class="field-group">
+              <label for="companyType" class="field-label">Company Type <span class="req">*</span></label>
+              <select id="companyType" class="select-control">
+                <option value="">Select juristic entity type...</option>
+                <option value="Co., Ltd.">Company Limited (บริษัทจำกัด)</option>
+                <option value="Public Co., Ltd.">Public Company Limited (บริษัทมหาชนจำกัด)</option>
+                <option value="Limited Partnership">Limited Partnership (ห้างหุ้นส่วนจำกัด)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="regCapital" class="field-label">Registered Capital (THB)</label>
+              <div class="input-prefix-wrap">
+                <span class="input-prefix">฿</span>
+                <input id="regCapital" type="number" min="0" step="10000" class="input-control input-with-prefix" placeholder="10000000" />
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="businessAddress" class="field-label">Registered Business Address</label>
+              <input id="businessAddress" type="text" class="input-control" placeholder="No., Road, Sub-district, District, Province, Postal Code" />
+            </div>
+          </div>
+
+          <hr class="section-divider" />
+
+          <!-- Live Credit Facility Estimator Split -->
+          <div class="calc-split">
+            <div>
+              <h3 class="panel-title" style="font-size:0.98rem; margin-bottom:14px;">Credit Facility Parameters</h3>
+
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label for="assetValueInput" class="field-label">Asset Value to Lease (THB) <span class="req">*</span></label>
+                  <div class="input-prefix-wrap" style="width:185px;">
+                    <span class="input-prefix">฿</span>
+                    <input id="assetValueInput" type="number" min="100000" max="50000000" step="50000" value="3000000" class="input-control input-with-prefix font-mono" style="text-align:right; font-weight:700; padding-top:7px; padding-bottom:7px;" />
+                  </div>
+                </div>
+                <input id="assetValueSlider" type="range" min="500000" max="20000000" step="100000" value="3000000" class="range-slider" />
+                <div class="range-ticks">
+                  <span>฿500K</span>
+                  <span>฿5M</span>
+                  <span>฿10M</span>
+                  <span>฿15M</span>
+                  <span>฿20M</span>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">Down Payment / LTV Tier</label>
+                <div class="option-grid-3" id="downGrid">
+                  <button type="button" class="choice-card" data-down="10">
+                    <p class="choice-card-title">10% Down</p>
+                    <p class="choice-card-sub">90% Credit Facility</p>
+                  </button>
+                  <button type="button" class="choice-card selected" data-down="20">
+                    <p class="choice-card-title">20% Down</p>
+                    <p class="choice-card-sub">80% Credit Facility</p>
+                  </button>
+                  <button type="button" class="choice-card" data-down="30">
+                    <p class="choice-card-title">30% Down</p>
+                    <p class="choice-card-sub">70% Credit Facility</p>
+                  </button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">Lease Term (Months)</label>
+                <div class="option-grid-5" id="termGrid">
+                  <button type="button" class="term-btn" data-term="12">12m</button>
+                  <button type="button" class="term-btn" data-term="24">24m</button>
+                  <button type="button" class="term-btn selected" data-term="36">36m</button>
+                  <button type="button" class="term-btn" data-term="48">48m</button>
+                  <button type="button" class="term-btn" data-term="60">60m</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label for="interestInput" class="field-label">Flat Interest Rate (% per annum)</label>
+                  <span id="interestBadge" class="tag-pill valid">5.50% p.a.</span>
+                </div>
+                <input id="interestInput" type="range" min="3.5" max="9.0" step="0.25" value="5.5" class="range-slider" />
+                <div class="range-ticks">
+                  <span>3.50%</span>
+                  <span>5.50%</span>
+                  <span>7.25%</span>
+                  <span>9.00%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Calculation Output Box -->
+            <div class="summary-box summary-sticky">
+              <div class="summary-top">
+                <span class="summary-kicker">Estimated Credit Facility</span>
+                <span id="summaryFacilityPct" class="summary-ltv-pill">80% of Asset</span>
+              </div>
+              <p class="summary-hero-label">Estimated Financed Amount (Credit Facility)</p>
+              <p id="calcFinanced" class="summary-hero-amount">฿2,400,000</p>
+              <p id="calcBasisLine" class="summary-hero-sub">Asset ฿3,000,000 &bull; 20% Down &bull; 36 Months</p>
+
+              <div class="summary-rows">
+                <div class="summary-row">
+                  <span>Down Payment (<span id="calcDownPctLabel">20</span>%)</span>
+                  <span id="calcDownAmt">฿600,000</span>
+                </div>
+                <div class="summary-row">
+                  <span>Total Flat Interest (<span id="calcRateLabel">5.50</span>% p.a.)</span>
+                  <span id="calcInterestAmt">฿396,000</span>
+                </div>
+                <div class="summary-row">
+                  <span>Total Lease Cost (excl. VAT)</span>
+                  <span id="calcTotalExVat">฿2,796,000</span>
+                </div>
+                <div class="summary-row">
+                  <span>Monthly Installment (excl. VAT)</span>
+                  <span id="calcMonthlyExVat">฿77,667</span>
+                </div>
+                <div class="summary-row">
+                  <span>Monthly VAT (7%)</span>
+                  <span id="calcMonthlyVat">฿5,437</span>
+                </div>
+              </div>
+
+              <div class="summary-total-row">
+                <span class="summary-total-label">Monthly Payment (incl. 7% VAT)</span>
+                <span id="calcMonthlyIncVat" class="summary-total-val">฿83,103</span>
+              </div>
+              <p class="summary-disclaimer">
+                Indicative credit leasing simulation for marketing sales quoting. Final credit facility limit depends on KYB/financial statement review and NCB check.
+              </p>
+            </div>
+          </div>
+
+          <!-- Sample Credit Facility Scenarios for Different Asset Values -->
+          <div class="scenarios-box">
+            <h4 class="scenarios-title">Sample Credit Facility Scenarios by Asset Value</h4>
+            <p class="scenarios-sub">Reference benchmarks using your currently selected down payment %, lease term, and interest rate (with 7% VAT).</p>
+            <div class="table-wrap">
+              <table class="scenario-table">
+                <thead>
+                  <tr>
+                    <th>Scenario Profile</th>
+                    <th class="num">Asset Value</th>
+                    <th class="num">Est. Credit Facility</th>
+                    <th class="num">Down Payment</th>
+                    <th class="num">Monthly (incl. VAT)</th>
+                    <th class="num">Total Lease Cost</th>
+                  </tr>
+                </thead>
+                <tbody id="sampleScenariosBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           STEP 2: CREDIT LEASING APPLICATION DETAILS
+           ===================================================================== -->
+      <section id="step-2" class="step-panel panel hidden">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">2. Credit Leasing Application Details</h2>
+            <p class="panel-subtitle">Specify leased asset condition, residual/balloon option, and marketing representative details.</p>
+          </div>
+          <span class="tag-pill">Leasing Terms</span>
+        </div>
+
+        <div class="panel-body">
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="assetCategory" class="field-label">Asset Category</label>
+              <select id="assetCategory" class="select-control">
+                <option value="Commercial Vehicles (Truck / Van / Pickup)">Commercial Vehicles (Truck / Van / Pickup)</option>
+                <option value="Industrial & Construction Machinery">Industrial &amp; Construction Machinery</option>
+                <option value="IT Hardware, Servers & POS Systems">IT Hardware, Servers &amp; POS Systems</option>
+                <option value="Medical, Lab & Factory Equipment">Medical, Lab &amp; Factory Equipment</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="assetModel" class="field-label">Asset Brand / Model / Specification</label>
+              <input id="assetModel" type="text" class="input-control" placeholder="e.g., Hino 500 Series 6-Wheel Cargo Truck (2026)" />
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field-group">
+              <label for="assetCondition" class="field-label">Asset Condition</label>
+              <select id="assetCondition" class="select-control">
+                <option value="New Asset (100%)">New Asset (100%)</option>
+                <option value="Certified Used / Fleet">Certified Used / Fleet</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="residualOption" class="field-label">Residual Value / Balloon Option</label>
+              <select id="residualOption" class="select-control">
+                <option value="0% (Standard Amortizing Lease)">0% (Standard Amortizing Lease)</option>
+                <option value="10% End-of-Term Balloon">10% End-of-Term Balloon</option>
+                <option value="15% Residual Purchase Option">15% Residual Purchase Option</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="leasePurpose" class="field-label">Business Use / Purpose</label>
+              <input id="leasePurpose" type="text" class="input-control" placeholder="e.g., Regional distribution expansion" />
+            </div>
+          </div>
+
+          <hr class="section-divider" />
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="mktRepName" class="field-label">Marketing Representative Name <span class="req">*</span></label>
+              <input id="mktRepName" type="text" class="input-control" placeholder="e.g., Pichai Wannasri (Senior Marketing Officer)" />
+            </div>
+            <div class="field-group">
+              <label for="mktRepId" class="field-label">Marketing Representative Employee ID <span class="req">*</span></label>
+              <input id="mktRepId" type="text" class="input-control font-mono" placeholder="e.g., MKT-TH-0412" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="mktRemarks" class="field-label">Marketing Representative Remarks / Deal Notes</label>
+            <textarea id="mktRemarks" rows="3" class="textarea-control" placeholder="Include supplier quotation reference, client cash-flow notes, or special credit requests..."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           STEP 3: NCB APPLICATION & CONSENT BOX
+           ===================================================================== -->
+      <section id="step-3" class="step-panel panel hidden">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">3. NCB Application &amp; Digital Consent</h2>
+            <p class="panel-subtitle">Complete applicant/signer fields matching the National Credit Bureau (NCB) inquiry form and capture signature.</p>
+          </div>
+          <button id="addSignerBtn" type="button" class="btn btn-navy btn-sm">+ Add Signer / Guarantor</button>
+        </div>
+
+        <div class="panel-body">
+          <div id="signersList"></div>
+
+          <div class="consent-box">
+            <div class="consent-bar">National Credit Bureau (NCB) Consent Declaration &amp; PDPA Notice</div>
+            <div class="consent-scroll">
+              <p><strong>หนังสือให้ความยินยอมในการเปิดเผยข้อมูลเครดิต (National Credit Bureau Co., Ltd.)</strong></p>
+              <p>By checking the consent box and signing below, the Juristic Person and/or Authorized Director(s) / Guarantor(s) consent to allow the Leasing Company to inquire, access, and disclose credit information with National Credit Bureau Co., Ltd. (NCB) for credit leasing underwriting, risk assessment, and account administration under the Credit Information Business Act.</p>
+              <p><strong>PDPA Notice:</strong> Personal data and KYB/KYC documents collected in this application are used solely for credit evaluation and statutory compliance. When hosting locally or in a browser, files remain in browser memory until connected to your secure backend.</p>
+            </div>
+          </div>
+
+          <label class="consent-confirm">
+            <input id="ncbConsentCheckbox" type="checkbox" style="width:18px; height:18px; margin-top:2px; flex-shrink:0;" />
+            <span>I confirm that the authorized signer(s) have been informed of and consented to the NCB credit check and PDPA data processing terms.</span>
+          </label>
+
+          <div>
+            <div class="sig-toolbar">
+              <label for="signaturePad" class="field-label" style="margin:0;">Digital Signature Pad (Authorized Signer)</label>
+              <div style="display:flex; gap:8px;">
+                <button id="undoSigBtn" type="button" class="btn btn-outline btn-sm">Undo Stroke</button>
+                <button id="clearSigBtn" type="button" class="btn btn-outline btn-sm">Clear</button>
+              </div>
+            </div>
+            <div class="sig-frame">
+              <canvas id="signaturePad"></canvas>
+            </div>
+            <p id="sigStatus" class="field-hint">Draw signature using mouse, trackpad, or touch screen.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           STEP 4: DOCUMENT UPLOAD CHECKLIST
+           ===================================================================== -->
+      <section id="step-4" class="step-panel panel hidden">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">4. Document Upload Checklist (KYB / KYC)</h2>
+            <p class="panel-subtitle">Attach Company Affidavit (หนังสือรับรองบริษัท), ภ.พ. 20, Signers' ID Cards, House Registrations, and optional NCB form.</p>
+          </div>
+          <span id="docProgressBadge" class="tag-pill">0 / 4 Required Attached</span>
+        </div>
+
+        <div class="panel-body">
+          <div id="docsGrid" class="grid-2"></div>
+
+          <div class="pdpa-banner">
+            <strong>PDPA &amp; Local Hosting Reminder:</strong> For Thai ID cards and House Registrations, remind authorized signers to write a certified true copy note (<em>"สำเนาถูกต้อง ใช้สำหรับสมัครสินเชื่อลีสซิ่งเท่านั้น"</em>). For live production with real client PII, pair this frontend with authenticated storage and encrypted server-side handling.
+          </div>
+        </div>
+      </section>
+
+      <!-- Wizard Footer Controls -->
+      <div class="wizard-footer">
+        <button id="prevStepBtn" type="button" class="btn btn-outline" disabled>&larr; Previous Step</button>
+        <div class="footer-right">
+          <button id="nextStepBtn" type="button" class="btn btn-navy">Next Step &rarr;</button>
+          <button id="reviewSubmitBtn" type="button" class="btn btn-emerald hidden">Review &amp; Submit Application</button>
+        </div>
+      </div>
+
+    </form>
+  </main>
+
+  <!-- Summary & Export Modal -->
+  <div id="summaryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3 id="modalTitle">Application Summary &amp; Submission Ready</h3>
+        <p id="modalSubtitle">Review details below or export the structured JSON payload for your credit team.</p>
+      </div>
+      <div class="modal-body">
+        <div class="ref-banner">
+          <div>
+            <div style="font-size:0.74rem; color:var(--text-secondary);">Application Reference</div>
+            <div id="modalRefId" class="font-mono" style="font-size:1.05rem; font-weight:800; color:var(--navy-900);">CL-LOCAL-0000</div>
+          </div>
+          <span id="modalModeTag" class="tag-pill valid">Submitted</span>
+        </div>
+
+        <div id="modalSummaryRows"></div>
+
+        <pre id="modalJsonPreview" class="json-dump"></pre>
+
+        <div class="modal-actions">
+          <button id="copyJsonBtn" type="button" class="btn btn-outline btn-sm">Copy JSON</button>
+          <button id="downloadJsonBtn" type="button" class="btn btn-navy btn-sm">Download JSON</button>
+          <button id="closeModalBtn" type="button" class="btn btn-emerald btn-sm">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       STATE & PERSISTENCE (LocalStorage Draft Support for Local Hosting)
+       ========================================================================= */
+    const STORAGE_KEY = 'credit_leasing_portal_local_v1';
+
+    function createDefaultState() {
+      return {
+        currentStep: 1,
+        submitted: false,
+        refId: '',
+        assetValue: 3000000,
+        downPct: 20,
+        termMonths: 36,
+        interestRate: 5.5,
+        hasSignature: false,
+        signers: [
+          {
+            id: 1,
+            types: ['Juristic Person', 'Authorized Director'],
+            nameTH: '',
+            nameEN: '',
+            nationalId: '',
+            dob: '',
+            mobile: '',
+            email: ''
+          }
+        ],
+        documents: [
+          {
+            key: 'affidavit',
+            title: 'Company Affidavit (หนังสือรับรองบริษัท)',
+            subtitle: 'Issued within the last 3–6 months, all pages',
+            required: true,
+            fileMeta: null,
+            previewUrl: ''
+          },
+          {
+            key: 'pp20',
+            title: 'VAT Registration (ภ.พ. 20)',
+            subtitle: 'Clear copy showing tax ID & registered business address',
+            required: true,
+            fileMeta: null,
+            previewUrl: ''
+          },
+          {
+            key: 'signer_id',
+            title: 'Copy of Authorized Signers\' ID Cards',
+            subtitle: 'สำเนาบัตรประชาชนของกรรมการผู้มีอำนาจลงนาม',
+            required: true,
+            fileMeta: null,
+            previewUrl: ''
+          },
+          {
+            key: 'house_reg',
+            title: 'Copy of House Registration (สำเนาทะเบียนบ้าน)',
+            subtitle: 'House registration copy of authorized signer(s)',
+            required: true,
+            fileMeta: null,
+            previewUrl: ''
+          },
+          {
+            key: 'ncb_signed_form',
+            title: 'Signed NCB Consent Form (Optional)',
+            subtitle: 'Upload wet-ink signed NCB form if not using digital pad only',
+            required: false,
+            fileMeta: null,
+            previewUrl: ''
+          }
+        ]
+      };
+    }
+
+    let state = createDefaultState();
+
+    /* =========================================================================
+       UTILITY & THAI 13-DIGIT CHECKSUM VALIDATION
+       ========================================================================= */
+    function formatTHB(amount) {
+      const num = Number.isFinite(amount) ? Math.round(amount) : 0;
+      return '฿' + num.toLocaleString('en-US');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2800);
+    }
+
+    /**
+     * Validates a 13-digit Thai ID / Juristic Tax ID using the official mod-11 checksum.
+     * Formula: sum_{i=0..11} d_i * (13 - i); check = (11 - (sum % 11)) % 10.
+     */
+    function isValidThai13Checksum(digits) {
+      if (!/^\d{13}$/.test(digits)) return false;
+      let sum = 0;
+      for (let i = 0; i < 12; i++) {
+        sum += parseInt(digits.charAt(i), 10) * (13 - i);
+      }
+      const checkDigit = (11 - (sum % 11)) % 10;
+      return checkDigit === parseInt(digits.charAt(12), 10);
+    }
+
+    /* =========================================================================
+       CREDIT FACILITY & LEASING CALCULATOR ENGINE
+       ========================================================================= */
+    function computeLeasingMetrics(assetVal, downPct, termMonths, annualFlatRatePct) {
+      const safeAsset = Math.max(0, Number(assetVal) || 0);
+      const safeDownPct = Math.min(90, Math.max(0, Number(downPct) || 0));
+      const safeTerm = Math.max(1, Number(termMonths) || 12);
+      const safeRate = Math.max(0, Number(annualFlatRatePct) || 0);
+
+      const downPayment = safeAsset * (safeDownPct / 100);
+      const financedAmount = safeAsset - downPayment;
+      const years = safeTerm / 12;
+      const totalInterest = financedAmount * (safeRate / 100) * years;
+      const totalLeaseExVat = financedAmount + totalInterest;
+      const monthlyExVat = totalLeaseExVat / safeTerm;
+      const monthlyVat = monthlyExVat * 0.07;
+      const monthlyIncVat = monthlyExVat + monthlyVat;
+      const totalLeaseIncVat = monthlyIncVat * safeTerm;
+
+      return {
+        asset: safeAsset,
+        downPct: safeDownPct,
+        facilityPct: 100 - safeDownPct,
+        downPayment,
+        financedAmount,
+        totalInterest,
+        totalLeaseExVat,
+        monthlyExVat,
+        monthlyVat,
+        monthlyIncVat,
+        totalLeaseIncVat,
+        termMonths: safeTerm,
+        annualFlatRatePct: safeRate
+      };
+    }
+
+    function updateCalculatorAndScenarios() {
+      const m = computeLeasingMetrics(
+        state.assetValue,
+        state.downPct,
+        state.termMonths,
+        state.interestRate
+      );
+
+      document.getElementById('summaryFacilityPct').textContent = `${m.facilityPct}% of Asset`;
+      document.getElementById('calcFinanced').textContent = formatTHB(m.financedAmount);
+      document.getElementById('calcBasisLine').textContent =
+        `Asset ${formatTHB(m.asset)} • ${m.downPct}% Down • ${m.termMonths} Months`;
+      document.getElementById('calcDownPctLabel').textContent = m.downPct;
+      document.getElementById('calcDownAmt').textContent = formatTHB(m.downPayment);
+      document.getElementById('calcRateLabel').textContent = m.annualFlatRatePct.toFixed(2);
+      document.getElementById('calcInterestAmt').textContent = formatTHB(m.totalInterest);
+      document.getElementById('calcTotalExVat').textContent = formatTHB(m.totalLeaseExVat);
+      document.getElementById('calcMonthlyExVat').textContent = formatTHB(m.monthlyExVat);
+      document.getElementById('calcMonthlyVat').textContent = formatTHB(m.monthlyVat);
+      document.getElementById('calcMonthlyIncVat').textContent = formatTHB(m.monthlyIncVat);
+      document.getElementById('interestBadge').textContent = `${m.annualFlatRatePct.toFixed(2)}% p.a.`;
+
+      // Render sample credit facility scenarios across representative asset values
+      const sampleAssets = [
+        { label: 'SME Office / IT Fleet', value: 1500000 },
+        { label: 'Commercial Pickup / Van', value: 3000000 },
+        { label: '6-Wheel / 10-Wheel Truck', value: 6500000 },
+        { label: 'Heavy Machinery Package', value: 12000000 }
+      ];
+
+      const tbody = document.getElementById('sampleScenariosBody');
+      tbody.innerHTML = sampleAssets.map((item) => {
+        const s = computeLeasingMetrics(item.value, state.downPct, state.termMonths, state.interestRate);
+        return `
+          <tr>
+            <td><strong>${item.label}</strong></td>
+            <td class="num font-mono">${formatTHB(s.asset)}</td>
+            <td class="num font-mono" style="color:var(--emerald-700); font-weight:700;">${formatTHB(s.financedAmount)}</td>
+            <td class="num font-mono">${formatTHB(s.downPayment)}</td>
+            <td class="num font-mono" style="font-weight:700;">${formatTHB(s.monthlyIncVat)}</td>
+            <td class="num font-mono">${formatTHB(s.totalLeaseIncVat)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      return m;
+    }
+
+    /* =========================================================================
+       WIZARD STEP NAVIGATION
+       ========================================================================= */
+    function setStep(stepNum) {
+      state.currentStep = Math.min(4, Math.max(1, stepNum));
+
+      document.querySelectorAll('.step-panel').forEach((panel, index) => {
+        panel.classList.toggle('hidden', index + 1 !== state.currentStep);
+      });
+
+      document.querySelectorAll('.step-btn').forEach((btn) => {
+        const btnStep = parseInt(btn.dataset.step, 10);
+        btn.classList.toggle('active', btnStep === state.currentStep);
+      });
+
+      document.getElementById('prevStepBtn').disabled = state.currentStep === 1;
+      document.getElementById('nextStepBtn').classList.toggle('hidden', state.currentStep === 4);
+      document.getElementById('reviewSubmitBtn').classList.toggle('hidden', state.currentStep !== 4);
+
+      if (state.currentStep === 3) {
+        initSignatureCanvasSize();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =========================================================================
+       STEP 1: DBD VALIDATION & CALCULATOR BINDINGS
+       ========================================================================= */
+    function updateDbdIndicator() {
+      const input = document.getElementById('dbdId');
+      const badge = document.getElementById('dbdBadge');
+      const feedback = document.getElementById('dbdFeedback');
+      const clean = input.value.replace(/\D/g, '').slice(0, 13);
+      input.value = clean;
+
+      if (clean.length === 0) {
+        badge.textContent = '0 / 13 digits';
+        badge.className = 'tag-pill';
+        feedback.textContent = 'Enter 13 digits (Thai Juristic Tax / DBD ID checksum validated).';
+      } else if (clean.length < 13) {
+        badge.textContent = `${clean.length} / 13 digits`;
+        badge.className = 'tag-pill';
+        feedback.textContent = `${13 - clean.length} more digit(s) required.`;
+      } else if (isValidThai13Checksum(clean)) {
+        badge.textContent = 'Checksum Valid';
+        badge.className = 'tag-pill valid';
+        feedback.textContent = '13-digit Thai ID/DBD checksum verified.';
+      } else {
+        badge.textContent = 'Check Digit Mismatch';
+        badge.className = 'tag-pill warn';
+        feedback.textContent = '13 digits entered; checksum did not match standard mod-11 (double-check digits).';
+      }
+    }
+
+    function bindCalculatorControls() {
+      const assetInput = document.getElementById('assetValueInput');
+      const assetSlider = document.getElementById('assetValueSlider');
+
+      assetInput.addEventListener('input', () => {
+        const raw = Math.max(0, Number(assetInput.value) || 0);
+        state.assetValue = raw;
+        assetSlider.value = Math.min(20000000, Math.max(500000, raw));
+        updateCalculatorAndScenarios();
+      });
+
+      assetSlider.addEventListener('input', () => {
+        state.assetValue = Number(assetSlider.value);
+        assetInput.value = state.assetValue;
+        updateCalculatorAndScenarios();
+      });
+
+      document.querySelectorAll('#downGrid .choice-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          state.downPct = Number(card.dataset.down);
+          document.querySelectorAll('#downGrid .choice-card').forEach((c) => {
+            c.classList.toggle('selected', Number(c.dataset.down) === state.downPct);
+          });
+          updateCalculatorAndScenarios();
+        });
+      });
+
+      document.querySelectorAll('#termGrid .term-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.termMonths = Number(btn.dataset.term);
+          document.querySelectorAll('#termGrid .term-btn').forEach((b) => {
+            b.classList.toggle('selected', Number(b.dataset.term) === state.termMonths);
+          });
+          updateCalculatorAndScenarios();
+        });
+      });
+
+      const interestInput = document.getElementById('interestInput');
+      interestInput.addEventListener('input', () => {
+        state.interestRate = Number(interestInput.value);
+        updateCalculatorAndScenarios();
+      });
+    }
+
+    /* =========================================================================
+       STEP 3: DYNAMIC SIGNERS & DIGITAL SIGNATURE PAD (WITH UNDO)
+       ========================================================================= */
+    function renderSigners() {
+      const container = document.getElementById('signersList');
+      container.innerHTML = '';
+
+      state.signers.forEach((signer, idx) => {
+        const cleanId = (signer.nationalId || '').replace(/\D/g, '');
+        const checksumOk = cleanId.length === 13 && isValidThai13Checksum(cleanId);
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'signer-card';
+        wrapper.innerHTML = `
+          <div class="signer-header">
+            <h3 class="signer-title">Applicant / Signer #${idx + 1}</h3>
+            ${state.signers.length > 1
+              ? `<button type="button" class="btn btn-outline btn-sm" data-remove-signer="${signer.id}">Remove</button>`
+              : ''}
+          </div>
+
+          <div class="checkbox-row">
+            ${['Juristic Person', 'Authorized Director', 'Guarantor'].map((role) => `
+              <label class="checkbox-label">
+                <input type="checkbox" data-role-signer="${signer.id}" value="${role}" ${signer.types.includes(role) ? 'checked' : ''} />
+                <span>${role}</span>
+              </label>
+            `).join('')}
+          </div>
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label">Full Name (Thai)</label>
+              <input type="text" class="input-control" data-signer-input="${signer.id}" data-field="nameTH" value="${escapeAttr(signer.nameTH)}" placeholder="เช่น นายสมชาย ใจดี" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Full Name (English)</label>
+              <input type="text" class="input-control" data-signer-input="${signer.id}" data-field="nameEN" value="${escapeAttr(signer.nameEN)}" placeholder="e.g., Mr. Somchai Jaidee" />
+            </div>
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label">13-Digit Thai National ID</label>
+                <span class="tag-pill ${checksumOk ? 'valid' : ''}">${checksumOk ? 'Valid ID' : `${cleanId.length}/13`}</span>
+              </div>
+              <input type="text" inputmode="numeric" maxlength="13" class="input-control font-mono" data-signer-input="${signer.id}" data-field="nationalId" value="${escapeAttr(signer.nationalId)}" placeholder="110XXXXXXXXXX" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Date of Birth</label>
+              <input type="date" class="input-control" data-signer-input="${signer.id}" data-field="dob" value="${escapeAttr(signer.dob)}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Mobile Number</label>
+              <input type="tel" class="input-control" data-signer-input="${signer.id}" data-field="mobile" value="${escapeAttr(signer.mobile)}" placeholder="08X-XXX-XXXX" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Email Address</label>
+              <input type="email" class="input-control" data-signer-input="${signer.id}" data-field="email" value="${escapeAttr(signer.email)}" placeholder="name@company.co.th" />
+            </div>
+          </div>
+        `;
+        container.appendChild(wrapper);
+      });
+
+      container.querySelectorAll('[data-remove-signer]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.removeSigner);
+          state.signers = state.signers.filter((s) => s.id !== id);
+          renderSigners();
+        });
+      });
+
+      container.querySelectorAll('[data-role-signer]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const signer = state.signers.find((s) => s.id === Number(cb.dataset.roleSigner));
+          if (!signer) return;
+          if (cb.checked && !signer.types.includes(cb.value)) {
+            signer.types.push(cb.value);
+          } else if (!cb.checked) {
+            signer.types = signer.types.filter((t) => t !== cb.value);
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-signer-input]').forEach((input) => {
+        input.addEventListener('input', () => {
+          const signer = state.signers.find((s) => s.id === Number(input.dataset.signerInput));
+          if (!signer) return;
+          const field = input.dataset.field;
+          let val = input.value;
+          if (field === 'nationalId') {
+            val = val.replace(/\D/g, '').slice(0, 13);
+            input.value = val;
+          }
+          signer[field] = val;
+          if (field === 'nationalId' && val.length === 13) {
+            renderSigners();
+          }
+        });
+      });
+    }
+
+    function escapeAttr(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // Canvas Signature Pad with Stroke History for Undo
+    const sigCanvas = document.getElementById('signaturePad');
+    const sigCtx = sigCanvas.getContext('2d');
+    let sigStrokes = [];
+    let currentStroke = null;
+    let isDrawingSig = false;
+
+    function redrawSignatureStrokes() {
+      const rect = sigCanvas.getBoundingClientRect();
+      sigCtx.clearRect(0, 0, rect.width, rect.height);
+      sigCtx.strokeStyle = '#0f172a';
+      sigCtx.lineWidth = 2.4;
+      sigCtx.lineCap = 'round';
+      sigCtx.lineJoin = 'round';
+
+      sigStrokes.forEach((stroke) => {
+        if (stroke.length === 0) return;
+        sigCtx.beginPath();
+        sigCtx.moveTo(stroke[0].x, stroke[0].y);
+        for (let i = 1; i < stroke.length; i++) {
+          sigCtx.lineTo(stroke[i].x, stroke[i].y);
+        }
+        sigCtx.stroke();
+      });
+
+      state.hasSignature = sigStrokes.length > 0;
+      const statusEl = document.getElementById('sigStatus');
+      if (state.hasSignature) {
+        statusEl.textContent = `Signature captured (${sigStrokes.length} stroke(s)).`;
+        statusEl.style.color = 'var(--emerald-700)';
+      } else {
+        statusEl.textContent = 'Draw signature using mouse, trackpad, or touch screen.';
+        statusEl.style.color = 'var(--text-muted)';
+      }
+    }
+
+    function initSignatureCanvasSize() {
+      const rect = sigCanvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = Math.max(window.devicePixelRatio || 1, 1);
+      sigCanvas.width = Math.round(rect.width * dpr);
+      sigCanvas.height = Math.round(rect.height * dpr);
+      sigCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      redrawSignatureStrokes();
+    }
+
+    function getCanvasPoint(evt) {
+      const rect = sigCanvas.getBoundingClientRect();
+      const touch = evt.touches && evt.touches[0];
+      const clientX = touch ? touch.clientX : evt.clientX;
+      const clientY = touch ? touch.clientY : evt.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function onSigStart(evt) {
+      isDrawingSig = true;
+      currentStroke = [getCanvasPoint(evt)];
+    }
+
+    function onSigMove(evt) {
+      if (!isDrawingSig || !currentStroke) return;
+      if (evt.cancelable) evt.preventDefault();
+      currentStroke.push(getCanvasPoint(evt));
+
+      const rect = sigCanvas.getBoundingClientRect();
+      sigCtx.clearRect(0, 0, rect.width, rect.height);
+      sigCtx.strokeStyle = '#0f172a';
+      sigCtx.lineWidth = 2.4;
+      sigCtx.lineCap = 'round';
+      sigCtx.lineJoin = 'round';
+
+      const all = [...sigStrokes, currentStroke];
+      all.forEach((stroke) => {
+        if (stroke.length === 0) return;
+        sigCtx.beginPath();
+        sigCtx.moveTo(stroke[0].x, stroke[0].y);
+        for (let i = 1; i < stroke.length; i++) {
+          sigCtx.lineTo(stroke[i].x, stroke[i].y);
+        }
+        sigCtx.stroke();
+      });
+    }
+
+    function onSigEnd() {
+      if (!isDrawingSig) return;
+      isDrawingSig = false;
+      if (currentStroke && currentStroke.length > 0) {
+        sigStrokes.push(currentStroke);
+      }
+      currentStroke = null;
+      redrawSignatureStrokes();
+    }
+
+    sigCanvas.addEventListener('mousedown', onSigStart);
+    sigCanvas.addEventListener('mousemove', onSigMove);
+    window.addEventListener('mouseup', onSigEnd);
+    sigCanvas.addEventListener('touchstart', onSigStart, { passive: false });
+    sigCanvas.addEventListener('touchmove', onSigMove, { passive: false });
+    window.addEventListener('touchend', onSigEnd);
+
+    document.getElementById('undoSigBtn').addEventListener('click', () => {
+      sigStrokes.pop();
+      redrawSignatureStrokes();
+    });
+
+    document.getElementById('clearSigBtn').addEventListener('click', () => {
+      sigStrokes = [];
+      redrawSignatureStrokes();
+    });
+
+    /* =========================================================================
+       STEP 4: DOCUMENT UPLOAD CHECKLIST WITH IMAGE PREVIEW
+       ========================================================================= */
+    function renderDocumentCards() {
+      const grid = document.getElementById('docsGrid');
+      grid.innerHTML = '';
+
+      let requiredDone = 0;
+      const totalRequired = state.documents.filter((d) => d.required).length;
+
+      state.documents.forEach((doc) => {
+        if (doc.required && doc.fileMeta) requiredDone++;
+
+        const card = document.createElement('div');
+        card.className = `upload-card ${doc.fileMeta ? 'uploaded' : ''}`;
+
+        const previewHtml = doc.previewUrl
+          ? `<div class="file-preview-box"><img src="${doc.previewUrl}" alt="Preview of ${escapeAttr(doc.fileMeta.name)}" class="file-preview-img" /></div>`
+          : '';
+
+        card.innerHTML = `
+          <div class="upload-top">
+            <div>
+              <h4 class="upload-title">${doc.title}</h4>
+              <p class="upload-sub">${doc.subtitle}</p>
+            </div>
+            <span class="req-badge ${doc.required ? '' : 'opt'}">${doc.required ? 'Required' : 'Optional'}</span>
+          </div>
+
+          <div class="upload-action">
+            ${doc.fileMeta ? `
+              <div class="file-chip">
+                <span class="file-chip-name">${escapeAttr(doc.fileMeta.name)} (${escapeAttr(doc.fileMeta.sizeText)})</span>
+                <button type="button" class="btn btn-outline btn-sm" data-clear-doc="${doc.key}">Remove</button>
+              </div>
+              ${previewHtml}
+            ` : `
+              <label class="upload-trigger">
+                <span>Choose File (PDF, JPG, PNG)</span>
+                <input type="file" accept=".pdf,.jpg,.jpeg,.png" data-file-input="${doc.key}" style="display:none;" />
+              </label>
+            `}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      const badge = document.getElementById('docProgressBadge');
+      badge.textContent = `${requiredDone} / ${totalRequired} Required Attached`;
+      badge.className = requiredDone === totalRequired ? 'tag-pill valid' : 'tag-pill';
+
+      grid.querySelectorAll('[data-file-input]').forEach((input) => {
+        input.addEventListener('change', (evt) => {
+          const file = evt.target.files && evt.target.files[0];
+          if (!file) return;
+          const doc = state.documents.find((d) => d.key === input.dataset.fileInput);
+          if (!doc) return;
+
+          const sizeText = file.size >= 1024 * 1024
+            ? `${(file.size / (1024 * 1024)).toFixed(2)} MB`
+            : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+
+          doc.fileMeta = {
+            name: file.name,
+            sizeText,
+            type: file.type || 'file'
+          };
+
+          if (file.type && file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = () => {
+              doc.previewUrl = String(reader.result || '');
+              renderDocumentCards();
+            };
+            reader.readAsDataURL(file);
+          } else {
+            doc.previewUrl = '';
+            renderDocumentCards();
+          }
+        });
+      });
+
+      grid.querySelectorAll('[data-clear-doc]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const doc = state.documents.find((d) => d.key === btn.dataset.clearDoc);
+          if (doc) {
+            doc.fileMeta = null;
+            doc.previewUrl = '';
+            renderDocumentCards();
+          }
+        });
+      });
+    }
+
+    /* =========================================================================
+       SAMPLE DATA, DRAFT PERSISTENCE & SUBMISSION MODAL
+       ========================================================================= */
+    function loadSampleData() {
+      document.getElementById('companyNameTH').value = 'บริษัท สยาม โลจิสติกส์ แอนด์ ซัพพลาย จำกัด';
+      document.getElementById('companyNameEN').value = 'Siam Logistics & Supply Co., Ltd.';
+      document.getElementById('dbdId').value = '0105561048291';
+      updateDbdIndicator();
+      document.getElementById('companyType').value = 'Co., Ltd.';
+      document.getElementById('regCapital').value = '15000000';
+      document.getElementById('businessAddress').value = '88/9 Rama IX Road, Huai Khwang, Bangkok 10310';
+
+      state.assetValue = 5000000;
+      state.downPct = 20;
+      state.termMonths = 48;
+      state.interestRate = 5.25;
+      document.getElementById('assetValueInput').value = 5000000;
+      document.getElementById('assetValueSlider').value = 5000000;
+      document.getElementById('interestInput').value = 5.25;
+      document.querySelectorAll('#downGrid .choice-card').forEach((c) => {
+        c.classList.toggle('selected', Number(c.dataset.down) === 20);
+      });
+      document.querySelectorAll('#termGrid .term-btn').forEach((b) => {
+        b.classList.toggle('selected', Number(b.dataset.term) === 48);
+      });
+      updateCalculatorAndScenarios();
+
+      document.getElementById('assetCategory').value = 'Commercial Vehicles (Truck / Van / Pickup)';
+      document.getElementById('assetModel').value = 'Hino 500 Series FM 6-Wheel Cargo Truck (2026)';
+      document.getElementById('assetCondition').value = 'New Asset (100%)';
+      document.getElementById('residualOption').value = '0% (Standard Amortizing Lease)';
+      document.getElementById('leasePurpose').value = 'Eastern Seaboard cold-chain & commercial delivery';
+      document.getElementById('mktRepName').value = 'Pichai Wannasri';
+      document.getElementById('mktRepId').value = 'MKT-TH-0412';
+      document.getElementById('mktRemarks').value = 'Active corporate account with 6-year operating history; supplier invoice attached.';
+
+      state.signers = [
+        {
+          id: 1,
+          types: ['Juristic Person', 'Authorized Director'],
+          nameTH: 'นายสมชาย ใจดี',
+          nameEN: 'Mr. Somchai Jaidee',
+          nationalId: '1100800123454',
+          dob: '1984-07-22',
+          mobile: '081-987-6543',
+          email: 'somchai@siamlogistics.co.th'
+        }
+      ];
+      renderSigners();
+      document.getElementById('ncbConsentCheckbox').checked = true;
+
+      state.documents[0].fileMeta = { name: 'DBD_Affidavit_2026.pdf', sizeText: '1.38 MB', type: 'application/pdf' };
+      state.documents[1].fileMeta = { name: 'PP20_VAT_Cert.pdf', sizeText: '612 KB', type: 'application/pdf' };
+      state.documents[2].fileMeta = { name: 'Signer_ID_Certified.jpg', sizeText: '780 KB', type: 'image/jpeg' };
+      state.documents[3].fileMeta = { name: 'House_Registration.pdf', sizeText: '950 KB', type: 'application/pdf' };
+      renderDocumentCards();
+
+      showToast('Sample Thai juristic person data loaded.');
+    }
+
+    function collectPayload(isSubmission) {
+      const m = updateCalculatorAndScenarios();
+      const refId = state.refId || `CL-LOCAL-${Math.floor(1000 + Math.random() * 9000)}`;
+      if (isSubmission) state.refId = refId;
+
+      return {
+        referenceId: refId,
+        status: isSubmission ? 'Submitted (Local)' : 'Draft (Local)',
+        timestamp: new Date().toISOString(),
+        companyProfile: {
+          companyNameTH: document.getElementById('companyNameTH').value.trim(),
+          companyNameEN: document.getElementById('companyNameEN').value.trim(),
+          dbdId: document.getElementById('dbdId').value.trim(),
+          companyType: document.getElementById('companyType').value,
+          registeredCapitalTHB: Number(document.getElementById('regCapital').value) || 0,
+          businessAddress: document.getElementById('businessAddress').value.trim()
+        },
+        creditFacilityEstimate: {
+          assetValueTHB: m.asset,
+          downPaymentPct: m.downPct,
+          downPaymentTHB: Math.round(m.downPayment),
+          estimatedCreditFacilityTHB: Math.round(m.financedAmount),
+          leaseTermMonths: m.termMonths,
+          annualFlatInterestRatePct: m.annualFlatRatePct,
+          monthlyInstallmentExVatTHB: Math.round(m.monthlyExVat),
+          monthlyVat7PctTHB: Math.round(m.monthlyVat),
+          monthlyInstallmentIncVatTHB: Math.round(m.monthlyIncVat),
+          totalLeaseCostIncVatTHB: Math.round(m.totalLeaseIncVat)
+        },
+        leasingDetails: {
+          assetCategory: document.getElementById('assetCategory').value,
+          assetModel: document.getElementById('assetModel').value.trim(),
+          assetCondition: document.getElementById('assetCondition').value,
+          residualOption: document.getElementById('residualOption').value,
+          leasePurpose: document.getElementById('leasePurpose').value.trim(),
+          marketingRepName: document.getElementById('mktRepName').value.trim(),
+          marketingRepId: document.getElementById('mktRepId').value.trim(),
+          remarks: document.getElementById('mktRemarks').value.trim()
+        },
+        ncbApplication: {
+          consentConfirmed: document.getElementById('ncbConsentCheckbox').checked,
+          digitalSignatureCaptured: state.hasSignature,
+          signers: state.signers
+        },
+        documents: state.documents.map((d) => ({
+          key: d.key,
+          title: d.title,
+          required: d.required,
+          file: d.fileMeta
+        }))
+      };
+    }
+
+    function saveDraftToLocalStorage() {
+      try {
+        const payload = collectPayload(false);
+        const serializable = {
+          state: {
+            ...state,
+            documents: state.documents.map((d) => ({ ...d, previewUrl: '' }))
+          },
+          formFields: {
+            companyNameTH: document.getElementById('companyNameTH').value,
+            companyNameEN: document.getElementById('companyNameEN').value,
+            dbdId: document.getElementById('dbdId').value,
+            companyType: document.getElementById('companyType').value,
+            regCapital: document.getElementById('regCapital').value,
+            businessAddress: document.getElementById('businessAddress').value,
+            assetCategory: document.getElementById('assetCategory').value,
+            assetModel: document.getElementById('assetModel').value,
+            assetCondition: document.getElementById('assetCondition').value,
+            residualOption: document.getElementById('residualOption').value,
+            leasePurpose: document.getElementById('leasePurpose').value,
+            mktRepName: document.getElementById('mktRepName').value,
+            mktRepId: document.getElementById('mktRepId').value,
+            mktRemarks: document.getElementById('mktRemarks').value,
+            ncbConsentCheckbox: document.getElementById('ncbConsentCheckbox').checked
+          },
+          payloadPreview: payload
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
+        showToast('Draft saved to browser localStorage.');
+      } catch (err) {
+        showToast('Unable to save draft in localStorage.');
+      }
+    }
+
+    function restoreDraftFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.formFields) return false;
+
+        Object.entries(parsed.formFields).forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (el.type === 'checkbox') el.checked = Boolean(val);
+          else el.value = val || '';
+        });
+
+        if (parsed.state) {
+          state = {
+            ...createDefaultState(),
+            ...parsed.state,
+            signers: Array.isArray(parsed.state.signers) && parsed.state.signers.length
+              ? parsed.state.signers
+              : createDefaultState().signers
+          };
+        }
+
+        document.getElementById('assetValueInput').value = state.assetValue;
+        document.getElementById('assetValueSlider').value = Math.min(20000000, Math.max(500000, state.assetValue));
+        document.getElementById('interestInput').value = state.interestRate;
+        document.querySelectorAll('#downGrid .choice-card').forEach((c) => {
+          c.classList.toggle('selected', Number(c.dataset.down) === state.downPct);
+        });
+        document.querySelectorAll('#termGrid .term-btn').forEach((b) => {
+          b.classList.toggle('selected', Number(b.dataset.term) === state.termMonths);
+        });
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    let latestPayload = null;
+
+    function openSummaryModal(isSubmission) {
+      latestPayload = collectPayload(isSubmission);
+      const attachedCount = latestPayload.documents.filter((d) => d.file).length;
+
+      document.getElementById('modalTitle').textContent = isSubmission
+        ? 'Application Submitted (Local Preview)'
+        : 'Application Draft Summary';
+      document.getElementById('modalSubtitle').textContent = isSubmission
+        ? 'Application packet prepared locally. Export JSON or integrate with your backend endpoint.'
+        : 'Current draft summary and structured payload.';
+      document.getElementById('modalRefId').textContent = latestPayload.referenceId;
+      document.getElementById('modalModeTag').textContent = latestPayload.status;
+
+      const rows = [
+        ['Juristic Company', latestPayload.companyProfile.companyNameEN || latestPayload.companyProfile.companyNameTH || 'Not entered'],
+        ['Company DBD ID', latestPayload.companyProfile.dbdId || 'Not entered'],
+        ['Asset Value', formatTHB(latestPayload.creditFacilityEstimate.assetValueTHB)],
+        ['Est. Credit Facility', formatTHB(latestPayload.creditFacilityEstimate.estimatedCreditFacilityTHB)],
+        ['Monthly (incl. 7% VAT)', formatTHB(latestPayload.creditFacilityEstimate.monthlyInstallmentIncVatTHB)],
+        ['Marketing Rep', latestPayload.leasingDetails.marketingRepName || 'Not entered'],
+        ['NCB Consent / Signature', `${latestPayload.ncbApplication.consentConfirmed ? 'Consent Checked' : 'Unchecked'} / ${latestPayload.ncbApplication.digitalSignatureCaptured ? 'Signed' : 'No Pad Sig'}`],
+        ['Documents Attached', `${attachedCount} / ${latestPayload.documents.length} files`]
+      ];
+
+      document.getElementById('modalSummaryRows').innerHTML = rows.map(([k, v]) => `
+        <div class="summary-list-item"><span>${k}</span><span>${escapeAttr(v)}</span></div>
+      `).join('');
+
+      document.getElementById('modalJsonPreview').textContent = JSON.stringify(latestPayload, null, 2);
+
+      if (isSubmission) {
+        state.submitted = true;
+        document.getElementById('statusBadge').className = 'status-badge submitted';
+        document.getElementById('statusText').textContent = 'Submitted (Local)';
+      }
+
+      document.getElementById('summaryModal').classList.remove('hidden');
+    }
+
+    /* =========================================================================
+       EVENT WIRING & INITIALIZATION
+       ========================================================================= */
+    document.querySelectorAll('.step-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setStep(parseInt(btn.dataset.step, 10)));
+    });
+    document.getElementById('prevStepBtn').addEventListener('click', () => setStep(state.currentStep - 1));
+    document.getElementById('nextStepBtn').addEventListener('click', () => setStep(state.currentStep + 1));
+    document.getElementById('reviewSubmitBtn').addEventListener('click', () => openSummaryModal(true));
+
+    document.getElementById('dbdId').addEventListener('input', updateDbdIndicator);
+    document.getElementById('addSignerBtn').addEventListener('click', () => {
+      state.signers.push({
+        id: Date.now(),
+        types: ['Guarantor'],
+        nameTH: '',
+        nameEN: '',
+        nationalId: '',
+        dob: '',
+        mobile: '',
+        email: ''
+      });
+      renderSigners();
+    });
+
+    document.getElementById('loadSampleBtn').addEventListener('click', loadSampleData);
+    document.getElementById('saveDraftBtn').addEventListener('click', saveDraftToLocalStorage);
+
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById('leasingForm').reset();
+      state = createDefaultState();
+      sigStrokes = [];
+      updateDbdIndicator();
+      updateCalculatorAndScenarios();
+      renderSigners();
+      renderDocumentCards();
+      redrawSignatureStrokes();
+      document.getElementById('statusBadge').className = 'status-badge';
+      document.getElementById('statusText').textContent = 'Draft (Local)';
+      setStep(1);
+      showToast('Application form reset.');
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      document.getElementById('summaryModal').classList.add('hidden');
+    });
+
+    document.getElementById('copyJsonBtn').addEventListener('click', () => {
+      const text = document.getElementById('modalJsonPreview').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('JSON payload copied to clipboard.');
+      } catch (e) {
+        showToast('Copy failed; select JSON manually.');
+      }
+      document.body.removeChild(ta);
+    });
+
+    document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+      const payload = latestPayload || collectPayload(false);
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${payload.referenceId || 'credit-leasing-application'}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('JSON file downloaded.');
+    });
+
+    window.addEventListener('resize', initSignatureCanvasSize);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      restoreDraftFromLocalStorage();
+      bindCalculatorControls();
+      updateDbdIndicator();
+      updateCalculatorAndScenarios();
+      renderSigners();
+      renderDocumentCards();
+      initSignatureCanvasSize();
+      setStep(state.currentStep || 1);
+    });
+  </script>
+</body>
+</html>
